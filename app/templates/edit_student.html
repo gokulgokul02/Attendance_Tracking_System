@@ -1,0 +1,65 @@
+{% extends 'navbar.html' %}
+{% block content %}
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Student</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+      text-align: center;
+    }
+    form {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin: auto;
+    }
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #2e8b57;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #256f47;
+    }
+  </style>
+</head>
+<body>  
+    <h2>Edit Student</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="text" name="name" value="{{ student.name }}" placeholder="Enter Name" required>
+        
+        <select name="department" required>
+        <option value="">Select Department</option>
+        <option value="developers" {% if student.department == 'developers' %}selected{% endif %}>Developers</option>
+        <option value="Testers" {% if student.department == 'Testers' %}selected{% endif %}>Testers</option>
+        <option value="Management" {% if student.department == 'Management' %}selected{% endif %}>Management</option>
+        </select>
+    
+        <input type="date" name="dob" value="{{ student.dob }}" required>
+    
+        <label for="face">Upload Face Image:</label>
+        <input type="file" name="face" accept="image/*">
+    
+        <button type="submit">Update Student</button>
+    </form>
+</html>
+{% endblock %}

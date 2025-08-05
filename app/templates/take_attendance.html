@@ -1,0 +1,116 @@
+{% extends 'navbar.html' %}
+
+{% block title %}Attendance Capture - System{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="background: rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 20px 30px; margin: 20px auto; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); text-align: center; border: 1px solid rgba(255, 255, 255, 0.3); width: fit-content; max-width: 90%;">
+    <h2 style="color: #2e8b57; margin-bottom: 25px; font-size: 2em;">Capture Your Attendance</h2>
+    <video id="video" width="320" height="auto" autoplay style="border-radius: 15px; width: 320px; height: auto; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); margin-top: 15px; background-color: rgba(0, 0, 0, 0.1);">Video stream not available.</video><br>
+    <button type="button" id="permissions-button" style="background: #ffffffcc; border: none; padding: 12px 25px; margin: 10px 8px; border-radius: 30px; font-size: 17px; font-weight: 600; cursor: pointer; color: #333; box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2); display: inline-block;">Allow Camera</button>
+    <button type="button" id="start-button" style="background: #ffffffcc; border: none; padding: 12px 25px; margin: 10px 8px; border-radius: 30px; font-size: 17px; font-weight: 600; cursor: pointer; color: #333; box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2); display: inline-block;">Capture Photo</button>
+</div>
+
+<canvas id="canvas" style="display: none;"></canvas>
+
+<div class="glass-card" style="background: rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 20px 30px; margin: 20px auto; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); text-align: center; border: 1px solid rgba(255, 255, 255, 0.3); width: fit-content; max-width: 90%;">
+    <h2 style="color: #2e8b57; margin-bottom: 25px; font-size: 2em;">Captured Photo</h2>
+    <img id="photo" alt="Captured photo will appear here." width="320" height="auto" style="border-radius: 15px; width: 320px; height: auto; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); margin-top: 15px; background-color: rgba(0, 0, 0, 0.1);" />
+</div>
+
+<form method="POST" action="{% url 'take_attendance' %}" enctype="multipart/form-data" onsubmit="return validateSubmission();" style="background: rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 20px 30px; margin: 20px auto; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); text-align: center; border: 1px solid rgba(255, 255, 255, 0.3); width: fit-content; max-width: 90%;">
+    {% csrf_token %}
+    <input type="hidden" name="take_capturedImage" id="capturedImage">
+    <div style="text-align: center; margin-top: 20px;">
+        <button type="submit" style="background: #ffffffcc; border: none; padding: 12px 25px; margin: 10px 8px; border-radius: 30px; font-size: 17px; font-weight: 600; cursor: pointer; color: #333; box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2); display: inline-block;">Submit Attendance</button>
+    </div>
+</form>
+
+<script>
+    const width = 320;
+    let height = 0;
+    let streaming = false;
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const photo = document.getElementById("photo");
+    const startButton = document.getElementById("start-button");
+    const allowButton = document.getElementById("permissions-button");
+    const capturedInput = document.getElementById("capturedImage");
+
+    window.addEventListener('load', clearPhoto);
+
+    allowButton.addEventListener("click", () => {
+      if (video.srcObject && video.srcObject.active) {
+          console.log("Camera already active.");
+          return;
+      }
+
+      navigator.mediaDevices
+        .getUserMedia({ video: true, audio: false })
+        .then((stream) => {
+          video.srcObject = stream;
+          video.play();
+          allowButton.style.display = 'none';
+          startButton.style.display = 'inline-block';
+        })
+        .catch((err) => {
+          console.error(`An error occurred: ${err}`);
+          alert("Webcam access denied or not available. Please check your camera permissions.");
+        });
+    });
+
+    video.addEventListener("canplay", () => {
+      if (!streaming) {
+        height = video.videoHeight / (video.videoWidth / width);
+        if (isNaN(height)) {
+          height = width / (4 / 3);
+        }
+        video.setAttribute("width", width);
+        video.setAttribute("height", height);
+        canvas.setAttribute("width", width);
+        canvas.setAttribute("height", height);
+        streaming = true;
+      }
+    });
+
+    function takePicture() {
+      const context = canvas.getContext("2d");
+      if (width && height && video.srcObject && video.srcObject.active) {
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(video, 0, 0, width, height);
+
+        const data = canvas.toDataURL("image/png");
+        photo.setAttribute("src", data);
+        capturedInput.value = data;
+      } else {
+          alert("Please allow camera access and ensure the stream is active before capturing.");
+          clearPhoto();
+      }
+    }
+
+    function clearPhoto() {
+      const context = canvas.getContext('2d');
+      context.fillStyle = "#AAA";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL('image/png');
+      photo.setAttribute('src', data);
+      capturedInput.value = '';
+    }
+
+    startButton.addEventListener("click", (ev) => {
+      takePicture();
+      ev.preventDefault();
+    });
+
+    function validateSubmission() {
+      if (!capturedInput.value) {
+        alert("Please capture a photo before submitting your attendance.");
+        return false;
+      }
+      return true;
+    }
+
+    startButton.style.display = 'none'; // Initial state: Hide capture button
+</script>
+{% endblock %}

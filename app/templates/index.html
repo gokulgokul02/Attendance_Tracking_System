@@ -1,0 +1,126 @@
+
+{% extends 'navbar.html' %}
+
+
+{% block content %}
+    <div class="side_bar2" style="
+        flex: 1;
+        padding: 30px; /* Increased padding for better spacing */
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-start; /* Align boxes to the top */
+        flex-wrap: wrap;
+        background-color: #e9ecef; /* Match the content-area background */
+        ">
+        <div style="
+            width: 220px; /* Increased width */
+            height: 120px; /* Increased height */
+            background-color: #d1e7dd;
+            margin: 15px; /* Increased margin */
+            display: flex;
+            flex-direction: column; /* Stack text and count */
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px; /* Smoother corners */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* Softer shadow */
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2e8b57;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Add transition for hover */
+            text-align: center;
+            ">
+            Total Students
+            <span style="font-size: 1.8em; margin-top: 8px; display: block;">{{count}}</span>
+        </div>
+        <div style="
+            width: 220px;
+            height: 120px;
+            background-color: #cff4fc;
+            margin: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #0dcaf0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            ">
+            Present Today
+            <span style="font-size: 1.8em; margin-top: 8px; display: block;">{{present}}</span>
+        </div>
+
+        <div style="
+            width: 220px;
+            height: 120px;
+            background-color: #f8d7da;
+            margin: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #dc3545;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            ">
+            Absents
+            <span style="font-size: 1.8em; margin-top: 8px; display: block;">{{absent}}</span> </div>
+        <div id="date" style="
+            width: 220px;
+            height: 120px;
+            background-color: #fff3cd;
+            margin: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffc107;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            ">
+            Date
+        </div>
+    </div>
+
+    <div class="container" style="padding: 20px; text-align: center;">
+        <div class="message {% if '✅' in message %}success{% else %}error{% endif %}"
+             style="{% if message %} display : block; {% else %}display: none;{% endif %}">
+            {{ message }}
+        </div>
+        <a href="{% url 'take_attendance' %}" class="button">Back to Attendance</a>
+    </div>
+
+    <script>
+        const dateElement = document.getElementById("date");
+        if (dateElement) {
+            const date = new Date();
+            const day = date.getDate();
+            const month = date.getMonth() + 1; // getMonth() is 0-indexed
+            const year = date.getFullYear();
+
+            const formattedDay = day < 10 ? '0' + day : day;
+            const formattedMonth = month < 10 ? '0' + month : month;
+
+            dateElement.innerHTML = `Date <span style="font-size: 1.5em; margin-top: 5px;">${formattedDay}-${formattedMonth}-${year}</span>`;
+        }
+
+        // Optional: Hide the message after a few seconds if it's a success message
+        const messageDiv = document.querySelector('.message');
+        if (messageDiv && messageDiv.classList.contains('success') && messageDiv.style.display !== 'none') {
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000); // Hide after 5 seconds
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'navbar.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departments View</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+    }
+
+    .department-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px;
+    }
+
+    .card-link {
+      text-decoration: none;
+    }
+
+    .department-card {
+      padding: 5px;
+      width: 150px;
+      height: 150px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+      cursor: pointer; /* Indicate it's clickable */
+    }
+
+    .department-card:hover {
+      transform: translateY(-5px); /* Simple hover effect */
+    }
+
+    .department-card h3 {
+      margin: 0;
+      text-align: center;
+      color: #333;
+    }
+
+    .department-card span {
+      font-size: 24px;
+    }
+
+    /* Specific colors for counts */
+    .developer-count { color: #007BFF; }
+    .tester-count { color: #28a745; }
+    .management-count { color: #ffc107; }
+    .social-media-count { color: #17a2b8; }
+    .digital-marketing-count { color: #dc3545; }
+
+    .details-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .department-table {
+      width: 90%;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .department-table th,
+    .department-table td {
+      padding: 12px;
+      border: 1px solid #ccc;
+    }
+
+    .department-table th {
+      background-color: #007BFF;
+      color: white;
+    }
+
+    .department-table img {
+      width: 100px;
+      border-radius: 8px;
+      height: auto; /* Maintain aspect ratio */
+      object-fit: cover; /* Cover the area, cropping if necessary */
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f0f0f0;">
+
+  <div class="department-cards">
+    <a onclick="filterTable('developers')" href="#" class="card-link">
+      <div class="department-card">
+        <h3>Developers</h3>
+        <span class="developer-count">{{developer_count}}</span>
+      </div>
+    </a>
+
+    <a onclick="filterTable('testers')" href="#" class="card-link">
+      <div class="department-card">
+        <h3>Testers</h3>
+        <span class="tester-count">{{testers_count}}</span>
+      </div>
+    </a>
+
+    <a onclick="filterTable('management')" href="#" class="card-link">
+      <div class="department-card">
+        <h3>Management</h3>
+        <span class="management-count">{{management_count}}</span>
+      </div>
+    </a>
+
+    <a onclick="filterTable('social-media')" href="#" class="card-link">
+      <div class="department-card">
+        <h3>Social Media</h3>
+        <span class="social-media-count">{{social_media_count}}</span>
+      </div>
+    </a>
+
+    <a onclick="filterTable('digital-marketing')" href="#" class="card-link">
+      <div class="department-card">
+        <h3>Digital Marketing</h3>
+        <span class="digital-marketing-count">{{digi}}</span>
+      </div>
+    </a>
+  </div>
+
+  <section class="details-section">
+    <table id="employeeTable" class="department-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Department</th>
+          <th>DoB</th>
+          <th>Face</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dev in dev %}
+        <tr class="department-row developers">
+          <td>{{dev.name}}</td>
+          <td>{{dev.department}}</td>
+          <td>{{dev.dob}}</td>
+          <td>
+            <img src="{{dev.face.url}}" alt="Face">
+          </td>
+        </tr>
+        {% endfor %}
+        {% for test in test %}
+        <tr class="department-row testers">
+          <td>{{test.name}}</td>
+          <td>{{test.department}}</td>
+          <td>{{test.dob}}</td>
+          <td>
+            <img src="{{test.face.url}}" alt="Face">
+          </td>
+        </tr>
+        {% endfor %}
+        {% for manage in manage %}
+        <tr class="department-row management">
+          <td>{{manage.name}}</td>
+          <td>{{manage.department}}</td>
+          <td>{{manage.dob}}</td>
+          <td>
+            <img src="{{manage.face.url}}" alt="Face">
+          </td>
+        </tr>
+        {% endfor %}
+        {% for social in social %}
+        <tr class="department-row social-media">
+          <td>{{social.name}}</td>
+          <td>{{social.department}}</td>
+          <td>{{social.dob}}</td>
+          <td>
+            <img src="{{social.face.url}}" alt="Face">
+          </td>
+        </tr>
+        {% endfor %}
+        {% for digital in digital %}
+        <tr class="department-row digital-marketing">
+          <td>{{digital.name}}</td>
+          <td>{{digital.department}}</td>
+          <td>{{digital.dob}}</td>
+          <td>
+            <img src="{{digital.face.url}}" alt="Face">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+    function filterTable(department) {
+      const rows = document.querySelectorAll('#employeeTable tbody tr');
+
+      rows.forEach(row => {
+        // Hide all rows initially
+        row.style.display = 'none';
+
+        // Show only the rows that match the selected department
+        if (row.classList.contains(department)) {
+          row.style.display = 'table-row';
+        }
+      });
+    }
+
+    // Optional: Call filterTable with 'developers' on page load to show them initially
+    // window.onload = () => filterTable('developers');
+  </script>
+</body>
+</html>
+{% endblock %}

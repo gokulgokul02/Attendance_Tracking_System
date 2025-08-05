@@ -1,0 +1,116 @@
+{% extends 'navbar.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Form with Webcam Capture</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      margin: auto;
+      border-radius: 10px;
+      max-width: 500px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+    video, canvas {
+      border: 1px solid #333;
+      margin: 10px 0;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #2e8b57;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #256f47;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Employee Registration</h2>
+  <form id="registerForm" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Enter Name" required>
+
+    <select name="department" required>
+      <option value="">Select Department</option>
+      <option value="developers">Developers</option>
+      <option value="Testers">Testers</option>
+      <option value="Management">Management</option>
+      <option value="Social_media">Social Media</option>
+      <option value="Digital_Marketing">Digital Marketing</option>
+    </select>
+
+    <input type="date" name="dob" placeholder="Enter DOB" required>
+
+    <!-- Webcam view -->
+    <video id="video" width="400" height="300" autoplay></video><br>
+    <button type="button" onclick="captureImage()">Capture Face</button><br>
+
+    <!-- Canvas to capture the image -->
+    <canvas id="canvas" width="400" height="300" style="display:none;"></canvas>
+
+    <!-- Hidden input to store image as base64 -->
+    <input type="hidden" name="capturedImage" id="capturedImageInput">
+
+    <input type="submit" value="Submit"/>
+  </form>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const capturedImageInput = document.getElementById('capturedImageInput');
+    const context = canvas.getContext('2d');
+
+    // Start webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        alert("Webcam access denied or not available");
+        console.error(err);
+      });
+
+    // Capture frame from webcam
+    function captureImage() {
+      canvas.style.display = 'block';
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/png');
+      capturedImageInput.value = imageData;
+    }
+
+    // Optional: show submitted data
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      const imageData = capturedImageInput.value;
+      if (!imageData) {
+        alert("Please capture your face before submitting.");
+        e.preventDefault();
+      }
+    });
+  </script>
+
+</body>
+</html>
+{% endblock %}
